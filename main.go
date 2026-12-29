@@ -15,10 +15,6 @@ import (
 	"unicode/utf8"
 )
 
-type LineReader interface {
-	ReadBytes(delim byte) (line []byte, err error)
-}
-
 func main() {
 	inputFile := flag.String("i", "", "/path/to/input.json (optional; default is stdin)")
 	outputFile := flag.String("o", "", "/path/to/output.csv (optional; default is stdout)")
@@ -86,7 +82,8 @@ func get_value(data map[string]interface{}, keyparts []string) string {
 	return ""
 }
 
-func json2csv(r LineReader, w *csv.Writer, keys []string, printHeader bool) {
+func json2csv(r io.Reader, w *csv.Writer, keys []string, printHeader bool) {
+	rows := rowReader{input: bufio.NewReader(r)}
 	var line []byte
 	var err error
 	line_count := 0
@@ -100,7 +97,7 @@ func json2csv(r LineReader, w *csv.Writer, keys []string, printHeader bool) {
 		if err == io.EOF {
 			return
 		}
-		line, err = r.ReadBytes('\n')
+		line, err = rows.next()
 		if err != nil {
 			if err != io.EOF {
 				log.Printf("Input ERROR: %s", err)

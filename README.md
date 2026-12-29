@@ -1,7 +1,8 @@
 json2csv
 ========
 
-Converts a stream of newline separated json data to csv format.
+Converts newline-separated JSON objects or a top-level JSON array of objects to CSV.
+Arrays may span multiple lines and are read one element at a time.
 
 ![Build Status](https://github.com/jehiah/json2csv/actions/workflows/ci.yaml/badge.svg?branch=master)
 [![GitHub release](https://img.shields.io/github/release/jehiah/json2csv.svg)](https://github.com/jehiah/json2csv/releases/latest)
