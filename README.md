@@ -58,3 +58,5 @@ or
 ```bash
 cat input.json | json2csv -k user.name,remote_ip > output.csv
 ```
+
+When a selected field contains an array, its CSV cell contains a JSON array. For example, after CSV decoding, `subject_places` retains `["United States","China"]` so spaces within an item are unambiguous.

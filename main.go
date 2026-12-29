@@ -70,6 +70,12 @@ func get_value(data map[string]interface{}, keyparts []string) string {
 		return get_value(subdata, keyparts[1:])
 	} else if v, ok := data[keyparts[0]]; ok {
 		switch v := v.(type) {
+		case []interface{}:
+			encoded, err := json.Marshal(v)
+			if err != nil {
+				return fmt.Sprintf("%+v", v)
+			}
+			return string(encoded)
 		case nil:
 			return ""
 		case float64:
