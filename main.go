@@ -23,6 +23,7 @@ func main() {
 	inputFile := flag.String("i", "", "/path/to/input.json (optional; default is stdin)")
 	outputFile := flag.String("o", "", "/path/to/output.csv (optional; default is stdout)")
 	outputDelim := flag.String("d", ",", "delimiter used for output values")
+	nullValue := flag.String("null", "", "value to write for explicit JSON nulls (default is an empty field)")
 	showVersion := flag.Bool("version", false, "print version string")
 	printHeader := flag.Bool("p", false, "prints header to output")
 	keys := StringArray{}
@@ -61,17 +62,17 @@ func main() {
 	delim, _ := utf8.DecodeRuneInString(*outputDelim)
 	writer.Comma = delim
 
-	json2csv(reader, writer, keys, *printHeader)
+	json2csv(reader, writer, keys, *printHeader, *nullValue)
 }
 
-func get_value(data map[string]interface{}, keyparts []string) string {
+func get_value(data map[string]interface{}, keyparts []string, nullValue string) string {
 	if len(keyparts) > 1 {
 		subdata, _ := data[keyparts[0]].(map[string]interface{})
-		return get_value(subdata, keyparts[1:])
+		return get_value(subdata, keyparts[1:], nullValue)
 	} else if v, ok := data[keyparts[0]]; ok {
 		switch v := v.(type) {
 		case nil:
-			return ""
+			return nullValue
 		case float64:
 			if math.Mod(v, 1.0) == 0.0 {
 				return fmt.Sprintf("%d", int(v))
@@ -86,7 +87,7 @@ func get_value(data map[string]interface{}, keyparts []string) string {
 	return ""
 }
 
-func json2csv(r LineReader, w *csv.Writer, keys []string, printHeader bool) {
+func json2csv(r LineReader, w *csv.Writer, keys []string, printHeader bool, nullValue string) {
 	var line []byte
 	var err error
 	line_count := 0
@@ -131,7 +132,7 @@ func json2csv(r LineReader, w *csv.Writer, keys []string, printHeader bool) {
 
 		var record []string
 		for _, expanded_key := range expanded_keys {
-			record = append(record, get_value(data, expanded_key))
+			record = append(record, get_value(data, expanded_key, nullValue))
 		}
 
 		err = w.Write(record)
